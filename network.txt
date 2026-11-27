@@ -1,0 +1,6 @@
+Internet WebServer 2
+WebServer AppServer 5
+WebServer EmployeePC 1
+EmployeePC AdminPC 1
+AdminPC AppServer 1
+AppServer Database 2
