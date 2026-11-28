@@ -120,7 +120,11 @@ Open `dashboard.html` in Chrome or Edge, press **Load network.txt**, and choose 
 - Per-machine vulnerability data (CVE scores) as edge weights
 - Multiple targets and multiple entry points
 - Export the C++ results directly to the dashboard
+- 
 
 ## Author
 
 Arhum Imran, BS Cyber Security, NUTECH
+
+![Dashboard](screenshot.png)
+
