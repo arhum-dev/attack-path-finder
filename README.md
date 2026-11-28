@@ -4,6 +4,8 @@ A C++ DSA project that models a company network as a **weighted directed graph**
 
 Built for the Data Structures & Algorithms course (Cyber Security, NUTECH).
 
+![Dashboard](screenshot.png)
+
 ## Idea
 
 Each machine is a **node**. A link means "if machine A is hacked, the attacker can reach machine B". The **weight** is how hard that step is (1 = very easy, 5 = hard).
@@ -41,11 +43,13 @@ Internet -> WebServer -> AppServer -> Database
 | File | Purpose |
 |---|---|
 | `attack_path_v2.cpp` | Main C++ program |
-| `network.txt` | Network data, one link per line: `from to weight` |
+| `network.txt` | Small sample network (6 machines), one link per line: `from to weight` |
+| `network_large.txt` | Bigger sample network (9 machines, 7 attack paths) |
 | `report.txt` | Generated analysis report |
-| `dashboard.html` | Browser dashboard (open it and load `network.txt`) |
+| `dashboard.html` | Browser dashboard (open it and load a network file) |
+| `screenshot.png` | Dashboard screenshot |
 
-## network.txt format
+## Network file format
 
 ```
 Internet WebServer 2
@@ -77,7 +81,7 @@ AppServer Database 2
 
 Machine names are case-sensitive: type `WebServer`, not `webserver`.
 
-## Sample output
+## Sample output (small network)
 
 ```
 Shortest attack path (BFS, fewest steps):
@@ -99,14 +103,21 @@ Block AppServer -> Database : 0 path(s) left   <-- CRITICAL LINK
 
 The shortest path (3 steps, cost 9) is not the easiest one (5 steps, cost 7). An attacker prefers the lower cost, so the admin must look at risk, not just distance.
 
+## Larger example (network_large.txt)
+
+- 7 attack paths from Internet to Database
+- Shortest (BFS): `Internet -> Firewall -> WebServer -> AppServer -> Database` (4 steps, cost 13)
+- Easiest (Dijkstra): `Internet -> Firewall -> WebServer -> EmployeePC -> AdminPC -> DomainController -> Database` (6 steps, cost 10)
+- Critical link: `Internet -> Firewall` (every attack path goes through it)
+
 ## Dashboard
 
-Open `dashboard.html` in Chrome or Edge, press **Load network.txt**, and choose your file.
+Open `dashboard.html` in Chrome or Edge, press **Choose file**, and select `network.txt` or `network_large.txt`. You can also paste network text into the box.
 
 - Red path = selected attack path, amber dashed link = critical link
 - **Play attack** animates the attacker step by step
 - Click any link to **block** it and see how many paths remain
-- The dashboard reads `network.txt` and recomputes the results in JavaScript. The C++ program is the main engine and the dashboard is a visual viewer.
+- The dashboard reads the network file and recomputes the results in JavaScript. The C++ program is the main engine and the dashboard is a visual viewer.
 
 ## Complexity
 
@@ -120,11 +131,7 @@ Open `dashboard.html` in Chrome or Edge, press **Load network.txt**, and choose 
 - Per-machine vulnerability data (CVE scores) as edge weights
 - Multiple targets and multiple entry points
 - Export the C++ results directly to the dashboard
-- 
 
 ## Author
 
 Arhum Imran, BS Cyber Security, NUTECH
-
-![Dashboard](screenshot.png)
-
