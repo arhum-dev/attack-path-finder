@@ -13,11 +13,13 @@ using namespace std;
 typedef unordered_map<string, vector<pair<string, int> > > Graph;
 Graph graph;
 
+// Add a connection between two machines
 void addEdge(string from, string to, int w) {
     graph[from].push_back(make_pair(to, w));
-    graph[to];  // Ensure that 'to' also exists in the graph
+    graph[to];  // Ensure the destination machine exists
 }
 
+// Check whether a machine exists in the network
 bool machineExists(string name) {
     return graph.count(name) > 0;
 }
@@ -26,7 +28,7 @@ bool machineExists(string name) {
 bool loadFromFile(string filename) {
     ifstream in(filename.c_str());
     if (!in) {
-        cout << "Error: " << filename << " nahi mili!\n";
+        cout << "Error: " << filename << " not found!\n";
         return false;
     }
     string from, to;
@@ -38,7 +40,7 @@ bool loadFromFile(string filename) {
     }
     in.close();
     if (count == 0) {
-        cout << "Error: " << filename << " mein koi valid connection nahi mili.\n";
+        cout << "Error: No valid connections found in " << filename << ".\n";
         return false;
     }
     cout << "Connections loaded: " << count << " (" << filename << ")\n";
@@ -63,7 +65,7 @@ void showNetwork() {
     Graph::iterator it;
     for (it = graph.begin(); it != graph.end(); ++it) {
         cout << it->first << " -> ";
-        if (it->second.empty()) cout << "(koi connection nahi)";
+        if (it->second.empty()) cout << "(No connections)";
         for (size_t i = 0; i < it->second.size(); i++)
             cout << it->second[i].first << "(" << it->second[i].second << ") ";
         cout << endl;
@@ -89,7 +91,10 @@ void findShortestPath(string start, string target) {
         }
     }
 
-    if (!parent.count(target)) { cout << "No path found\n"; return; }
+    if (!parent.count(target)) {
+        cout << "No path found\n";
+        return;
+    }
 
     vector<string> path;
     for (string at = target; at != ""; at = parent[at]) path.push_back(at);
@@ -163,7 +168,10 @@ void findEasiestPath(string start, string target) {
         }
     }
 
-    if (!dist.count(target)) { cout << "No path found\n"; return; }
+    if (!dist.count(target)) {
+        cout << "No path found\n";
+        return;
+    }
 
     vector<string> path;
     for (string at = target; at != ""; at = parent[at]) path.push_back(at);
@@ -188,11 +196,13 @@ int countDfs(string cur, string target, unordered_map<string, bool> &visited) {
     return total;
 }
 
+// Count all possible paths between two machines
 int countPaths(string start, string target) {
     unordered_map<string, bool> visited;
     return countDfs(start, target, visited);
 }
 
+// Remove a connection from the network
 void removeEdge(string from, string to) {
     vector<pair<string, int> > &v = graph[from];
     for (size_t i = 0; i < v.size(); i++) {
@@ -203,6 +213,7 @@ void removeEdge(string from, string to) {
     }
 }
 
+// Identify critical connections in the network
 void defenseAnalysis(string start, string target) {
     cout << "Paths before defense: " << countPaths(start, target) << "\n\n";
 
@@ -223,13 +234,16 @@ void defenseAnalysis(string start, string target) {
         graph[from].push_back(make_pair(to, w));    // Restore the connection
 
         cout << "Block " << from << " -> " << to << " : " << left << " path(s) left";
-        if (left == 0) { cout << "   <-- CRITICAL LINK"; criticalCount++; }
+        if (left == 0) {
+            cout << "   <-- CRITICAL LINK";
+            criticalCount++;
+        }
         cout << endl;
     }
     cout << "\nCritical links found: " << criticalCount << endl;
 }
 
-// ---------- Run All Analysis in One Place ----------
+// ---------- Run All Analysis ----------
 void runAnalysis(string start, string target) {
     cout << "Shortest attack path (BFS, fewest steps):\n";
     findShortestPath(start, target);
@@ -270,6 +284,7 @@ int main() {
     do {
         printMenu();
         cin >> choice;
+
         if (cin.fail()) {          // Handle non-numeric input
             cin.clear();
             cin.ignore(1000, '\n');
@@ -282,25 +297,27 @@ int main() {
         else if (choice == 2) {
             string a, b;
             int w;
-            cout << "From To Weight (jaise: WebServer Database 3): ";
+            cout << "Enter From, To and Weight (Example: WebServer Database 3): ";
             cin >> a >> b >> w;
+
             if (cin.fail() || w <= 0) {
                 cin.clear();
                 cin.ignore(1000, '\n');
-                cout << "Galat input!\n";
+                cout << "Invalid input!\n";
             } else {
                 addEdge(a, b, w);
-                cout << "Connection added.\n";
+                cout << "Connection added successfully.\n";
             }
         }
         else if (choice >= 3 && choice <= 6) {
-            cout << "Start machine: ";
+            cout << "Enter start machine: ";
             cin >> s;
-            cout << "Target machine: ";
+            cout << "Enter target machine: ";
             cin >> t;
             cout << endl;
+
             if (!machineExists(s) || !machineExists(t)) {
-                cout << "Machine ka naam network mein nahi hai (capital letters check karo).\n";
+                cout << "Machine not found in the network. Check the spelling and capitalization.\n";
             } else {
                 if (choice == 3) findShortestPath(s, t);
                 if (choice == 4) findAllPaths(s, t);
@@ -310,14 +327,15 @@ int main() {
         }
         else if (choice == 7) {
             string fn;
-            cout << "Start machine: ";
+            cout << "Enter start machine: ";
             cin >> s;
-            cout << "Target machine: ";
+            cout << "Enter target machine: ";
             cin >> t;
-            cout << "Report file name (jaise report_example2.txt): ";
+            cout << "Enter report file name (Example: report_example2.txt): ";
             cin >> fn;
+
             if (!machineExists(s) || !machineExists(t)) {
-                cout << "Machine ka naam network mein nahi hai (capital letters check karo).\n";
+                cout << "Machine not found in the network. Check the spelling and capitalization.\n";
             } else {
                 ofstream out(fn.c_str());
                 streambuf *oldBuf = cout.rdbuf(out.rdbuf());
@@ -329,26 +347,29 @@ int main() {
         }
         else if (choice == 8) {
             string fn;
-            cout << "Network file name (jaise network.txt): ";
+            cout << "Enter network file name (Example: network.txt): ";
             cin >> fn;
             saveToFile(fn);
         }
         else if (choice == 9) {
             string fn;
-            cout << "Network file name (jaise network_example2.txt): ";
+            cout << "Enter network file name (Example: network_example2.txt): ";
             cin >> fn;
+
             Graph backup = graph;      // Create a backup in case loading fails
             graph.clear();
+
             if (!loadFromFile(fn)) {
                 graph = backup;
-                cout << "Purana network wapas laga diya.\n";
+                cout << "Previous network has been restored.\n";
             }
         }
         else if (choice != 0) {
-            cout << "Galat option, dobara try karo.\n";
+            cout << "Invalid option. Please try again.\n";
         }
+
     } while (choice != 0);
 
-    cout << "Bye!\n";
+    cout << "Goodbye!\n";
     return 0;
 }
