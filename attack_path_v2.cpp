@@ -1,3 +1,4 @@
+
 #include <iostream>
 #include <string>
 #include <vector>
@@ -8,15 +9,20 @@
 #include <cstdlib>
 using namespace std;
 
-// graph: machine -> list of (next machine, weight)
-unordered_map<string, vector<pair<string, int> > > graph;
+// Graph: machine -> list of (next machine, weight)
+typedef unordered_map<string, vector<pair<string, int> > > Graph;
+Graph graph;
 
 void addEdge(string from, string to, int w) {
     graph[from].push_back(make_pair(to, w));
-    graph[to];  // make sure 'to' also exists in graph
+    graph[to];  // Ensure that 'to' also exists in the graph
 }
 
-// ---------- File input ----------
+bool machineExists(string name) {
+    return graph.count(name) > 0;
+}
+
+// ---------- File Input ----------
 bool loadFromFile(string filename) {
     ifstream in(filename.c_str());
     if (!in) {
@@ -31,14 +37,18 @@ bool loadFromFile(string filename) {
         count++;
     }
     in.close();
-    cout << "Connections loaded: " << count << "\n";
+    if (count == 0) {
+        cout << "Error: " << filename << " mein koi valid connection nahi mili.\n";
+        return false;
+    }
+    cout << "Connections loaded: " << count << " (" << filename << ")\n";
     return true;
 }
 
-// ---------- File output (network save) ----------
+// ---------- File Output (Save Network) ----------
 void saveToFile(string filename) {
     ofstream out(filename.c_str());
-    unordered_map<string, vector<pair<string, int> > >::iterator it;
+    Graph::iterator it;
     for (it = graph.begin(); it != graph.end(); ++it)
         for (size_t i = 0; i < it->second.size(); i++)
             out << it->first << " " << it->second[i].first << " "
@@ -47,10 +57,10 @@ void saveToFile(string filename) {
     cout << "Network saved in " << filename << endl;
 }
 
-// ---------- Network dikhao ----------
+// ---------- Display Network ----------
 void showNetwork() {
     cout << "\n--- Network ---\n";
-    unordered_map<string, vector<pair<string, int> > >::iterator it;
+    Graph::iterator it;
     for (it = graph.begin(); it != graph.end(); ++it) {
         cout << it->first << " -> ";
         if (it->second.empty()) cout << "(koi connection nahi)";
@@ -60,7 +70,7 @@ void showNetwork() {
     }
 }
 
-// ---------- BFS: fewest steps ----------
+// ---------- BFS: Fewest Steps ----------
 void findShortestPath(string start, string target) {
     queue<string> q;
     unordered_map<string, string> parent;
@@ -87,9 +97,10 @@ void findShortestPath(string start, string target) {
 
     for (size_t i = 0; i < path.size(); i++)
         cout << path[i] << (i + 1 < path.size() ? " -> " : "\n");
+    cout << "Steps: " << path.size() - 1 << endl;
 }
 
-// ---------- DFS: all paths with cost ----------
+// ---------- DFS: All Paths with Cost ----------
 void dfs(string cur, string target, vector<string> &path,
          unordered_map<string, bool> &visited, int &count, int cost) {
     path.push_back(cur);
@@ -122,10 +133,10 @@ void findAllPaths(string start, string target) {
     cout << "Total paths: " << count << endl;
 }
 
-// ---------- Dijkstra: easiest path ----------
+// ---------- Dijkstra: Lowest Risk Path ----------
 void findEasiestPath(string start, string target) {
     typedef pair<int, string> P;
-    priority_queue<P, vector<P>, greater<P> > pq;  // min heap
+    priority_queue<P, vector<P>, greater<P> > pq;  // Min heap
     unordered_map<string, int> dist;
     unordered_map<string, string> parent;
 
@@ -196,27 +207,29 @@ void defenseAnalysis(string start, string target) {
     cout << "Paths before defense: " << countPaths(start, target) << "\n\n";
 
     vector<pair<string, pair<string, int> > > edges;
-    unordered_map<string, vector<pair<string, int> > >::iterator it;
+    Graph::iterator it;
     for (it = graph.begin(); it != graph.end(); ++it)
         for (size_t i = 0; i < it->second.size(); i++)
             edges.push_back(make_pair(it->first, it->second[i]));
 
+    int criticalCount = 0;
     for (size_t i = 0; i < edges.size(); i++) {
         string from = edges[i].first;
         string to = edges[i].second.first;
         int w = edges[i].second.second;
 
-        removeEdge(from, to);                       // link band karo
-        int left = countPaths(start, target);       // paths gino
-        graph[from].push_back(make_pair(to, w));    // link wapas lagao
+        removeEdge(from, to);                       // Temporarily block the connection
+        int left = countPaths(start, target);       // Count the remaining paths
+        graph[from].push_back(make_pair(to, w));    // Restore the connection
 
         cout << "Block " << from << " -> " << to << " : " << left << " path(s) left";
-        if (left == 0) cout << "   <-- CRITICAL LINK";
+        if (left == 0) { cout << "   <-- CRITICAL LINK"; criticalCount++; }
         cout << endl;
     }
+    cout << "\nCritical links found: " << criticalCount << endl;
 }
 
-// ---------- Saari analysis ek jagah ----------
+// ---------- Run All Analysis in One Place ----------
 void runAnalysis(string start, string target) {
     cout << "Shortest attack path (BFS, fewest steps):\n";
     findShortestPath(start, target);
@@ -240,13 +253,14 @@ void printMenu() {
     cout << "4. All attack paths (DFS)\n";
     cout << "5. Easiest attack path (Dijkstra)\n";
     cout << "6. Defense analysis\n";
-    cout << "7. Save full report (report.txt)\n";
-    cout << "8. Save network (network.txt)\n";
+    cout << "7. Save full report to a file\n";
+    cout << "8. Save network to a file\n";
+    cout << "9. Load another network file\n";
     cout << "0. Exit\n";
     cout << "Choice: ";
 }
 
-// ---------- main ----------
+// ---------- Main Function ----------
 int main() {
     loadFromFile("network.txt");
 
@@ -256,7 +270,7 @@ int main() {
     do {
         printMenu();
         cin >> choice;
-        if (cin.fail()) {          // number ki jagah kuch aur likha ho
+        if (cin.fail()) {          // Handle non-numeric input
             cin.clear();
             cin.ignore(1000, '\n');
             choice = -1;
@@ -285,25 +299,50 @@ int main() {
             cout << "Target machine: ";
             cin >> t;
             cout << endl;
-            if (choice == 3) findShortestPath(s, t);
-            if (choice == 4) findAllPaths(s, t);
-            if (choice == 5) findEasiestPath(s, t);
-            if (choice == 6) defenseAnalysis(s, t);
+            if (!machineExists(s) || !machineExists(t)) {
+                cout << "Machine ka naam network mein nahi hai (capital letters check karo).\n";
+            } else {
+                if (choice == 3) findShortestPath(s, t);
+                if (choice == 4) findAllPaths(s, t);
+                if (choice == 5) findEasiestPath(s, t);
+                if (choice == 6) defenseAnalysis(s, t);
+            }
         }
         else if (choice == 7) {
+            string fn;
             cout << "Start machine: ";
             cin >> s;
             cout << "Target machine: ";
             cin >> t;
-            ofstream out("report.txt");
-            streambuf *oldBuf = cout.rdbuf(out.rdbuf());
-            runAnalysis(s, t);
-            cout.rdbuf(oldBuf);
-            out.close();
-            cout << "Report saved in report.txt\n";
+            cout << "Report file name (jaise report_example2.txt): ";
+            cin >> fn;
+            if (!machineExists(s) || !machineExists(t)) {
+                cout << "Machine ka naam network mein nahi hai (capital letters check karo).\n";
+            } else {
+                ofstream out(fn.c_str());
+                streambuf *oldBuf = cout.rdbuf(out.rdbuf());
+                runAnalysis(s, t);
+                cout.rdbuf(oldBuf);
+                out.close();
+                cout << "Report saved in " << fn << endl;
+            }
         }
         else if (choice == 8) {
-            saveToFile("network.txt");
+            string fn;
+            cout << "Network file name (jaise network.txt): ";
+            cin >> fn;
+            saveToFile(fn);
+        }
+        else if (choice == 9) {
+            string fn;
+            cout << "Network file name (jaise network_example2.txt): ";
+            cin >> fn;
+            Graph backup = graph;      // Create a backup in case loading fails
+            graph.clear();
+            if (!loadFromFile(fn)) {
+                graph = backup;
+                cout << "Purana network wapas laga diya.\n";
+            }
         }
         else if (choice != 0) {
             cout << "Galat option, dobara try karo.\n";
