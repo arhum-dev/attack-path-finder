@@ -4,6 +4,8 @@ A C++ DSA project that models a company network as a **weighted directed graph**
 
 Built for the Data Structures & Algorithms course (Cyber Security, NUTECH).
 
+![Dashboard](screenshot.png)
+
 ## Idea
 
 Each machine is a **node**. A link means "if machine A is hacked, the attacker can reach machine B". The **weight** is how hard that step is (1 = very easy, 5 = hard).
@@ -44,6 +46,7 @@ Internet -> WebServer -> AppServer -> Database
 | `network.txt` | Small sample network (6 machines), one link per line: `from to weight` |
 | `report.txt` | Generated analysis report |
 | `dashboard.html` | Browser dashboard (open it and load `network.txt`) |
+| `screenshot.png` | Dashboard screenshot |
 
 ## Network file format
 
