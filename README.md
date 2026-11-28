@@ -4,8 +4,6 @@ A C++ DSA project that models a company network as a **weighted directed graph**
 
 Built for the Data Structures & Algorithms course (Cyber Security, NUTECH).
 
-![Dashboard](screenshot.png)
-
 ## Idea
 
 Each machine is a **node**. A link means "if machine A is hacked, the attacker can reach machine B". The **weight** is how hard that step is (1 = very easy, 5 = hard).
@@ -44,10 +42,8 @@ Internet -> WebServer -> AppServer -> Database
 |---|---|
 | `attack_path_v2.cpp` | Main C++ program |
 | `network.txt` | Small sample network (6 machines), one link per line: `from to weight` |
-| `network_large.txt` | Bigger sample network (9 machines, 7 attack paths) |
 | `report.txt` | Generated analysis report |
-| `dashboard.html` | Browser dashboard (open it and load a network file) |
-| `screenshot.png` | Dashboard screenshot |
+| `dashboard.html` | Browser dashboard (open it and load `network.txt`) |
 
 ## Network file format
 
@@ -103,16 +99,9 @@ Block AppServer -> Database : 0 path(s) left   <-- CRITICAL LINK
 
 The shortest path (3 steps, cost 9) is not the easiest one (5 steps, cost 7). An attacker prefers the lower cost, so the admin must look at risk, not just distance.
 
-## Larger example (network_large.txt)
-
-- 7 attack paths from Internet to Database
-- Shortest (BFS): `Internet -> Firewall -> WebServer -> AppServer -> Database` (4 steps, cost 13)
-- Easiest (Dijkstra): `Internet -> Firewall -> WebServer -> EmployeePC -> AdminPC -> DomainController -> Database` (6 steps, cost 10)
-- Critical link: `Internet -> Firewall` (every attack path goes through it)
-
 ## Dashboard
 
-Open `dashboard.html` in Chrome or Edge, press **Choose file**, and select `network.txt` or `network_large.txt`. You can also paste network text into the box.
+Open `dashboard.html` in Chrome or Edge, press **Choose file**, and select `network.txt`. You can also paste network text into the box.
 
 - Red path = selected attack path, amber dashed link = critical link
 - **Play attack** animates the attacker step by step
