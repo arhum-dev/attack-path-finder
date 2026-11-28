@@ -1,0 +1,14 @@
+Internet Firewall 1
+Firewall WebServer 2
+Firewall VPN 4
+VPN EmployeePC 2
+WebServer AppServer 8
+WebServer EmployeePC 1
+EmployeePC AdminPC 3
+EmployeePC FileServer 2
+FileServer BackupServer 1
+BackupServer Database 4
+AdminPC AppServer 3
+AdminPC DomainController 2
+DomainController Database 1
+AppServer Database 2
